@@ -262,7 +262,66 @@ Minimize.MouseButton1Click:Connect(function()
     Minimize.Text = Compact and "+" or "-"
 end)
 
--- LOGO ON / OFF
-Logo.MouseButton1Click:Connect(function()
-    Main.Visible = not Main.Visible
+-- FLOATING LOGO CLY
+local Logo = Instance.new("ImageButton")
+Logo.Name = "CLY_LOGO"
+Logo.Size = UDim2.fromOffset(58,58)
+Logo.Position = UDim2.new(0,15,0.5,-29)
+Logo.BackgroundColor3 = Color3.fromRGB(15,15,25)
+Logo.Image = "rbxassetid://83202089292674"
+Logo.ScaleType = Enum.ScaleType.Crop
+Logo.Parent = Gui
+
+Instance.new("UICorner",Logo).CornerRadius = UDim.new(1,0)
+
+local Stroke = Instance.new("UIStroke",Logo)
+Stroke.Color = Color3.fromRGB(40,120,255)
+Stroke.Thickness = 2
+
+-- DRAG + CLICK LOGO
+local draggingLogo = false
+local movedLogo = false
+local dragStartLogo
+local startLogoPos
+
+Logo.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.Touch
+    or input.UserInputType == Enum.UserInputType.MouseButton1 then
+        draggingLogo = true
+        movedLogo = false
+        dragStartLogo = input.Position
+        startLogoPos = Logo.Position
+    end
+end)
+
+UIS.InputChanged:Connect(function(input)
+    if draggingLogo and (
+        input.UserInputType == Enum.UserInputType.Touch
+        or input.UserInputType == Enum.UserInputType.MouseMovement
+    ) then
+        local delta = input.Position - dragStartLogo
+        if delta.Magnitude > 5 then
+            movedLogo = true
+        end
+
+        Logo.Position = UDim2.new(
+            startLogoPos.X.Scale,
+            startLogoPos.X.Offset + delta.X,
+            startLogoPos.Y.Scale,
+            startLogoPos.Y.Offset + delta.Y
+        )
+    end
+end)
+
+UIS.InputEnded:Connect(function(input)
+    if draggingLogo and (
+        input.UserInputType == Enum.UserInputType.Touch
+        or input.UserInputType == Enum.UserInputType.MouseButton1
+    ) then
+        draggingLogo = false
+
+        if not movedLogo then
+            Main.Visible = not Main.Visible
+        end
+    end
 end)
