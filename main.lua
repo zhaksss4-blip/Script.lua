@@ -1,6 +1,7 @@
 
--- DELTA ALL IN ONE
--- Draggable + Minimize + Save Point + Teleport
+-- DELTA ALL IN ONE CLY
+-- Floating Logo + Draggable + Compact UI
+-- Save Point + Teleport + Original Features
 
 local Players = game:GetService("Players")
 local UIS = game:GetService("UserInputService")
@@ -9,57 +10,67 @@ local RS = game:GetService("ReplicatedStorage")
 local Player = Players.LocalPlayer
 local Act = RS:WaitForChild("Remotes"):WaitForChild("Act")
 
-local SavedPosition = nil
+local SavedPosition
 local Compact = false
 
 local Gui = Instance.new("ScreenGui")
-Gui.Name = "DeltaAllInOne"
+Gui.Name = "CLY_Delta"
 Gui.ResetOnSpawn = false
 Gui.Parent = game:GetService("CoreGui")
 
+-- MAIN UI
 local Main = Instance.new("Frame")
 Main.Size = UDim2.fromOffset(270,330)
 Main.Position = UDim2.new(0.5,-135,0.5,-165)
-Main.BackgroundColor3 = Color3.fromRGB(25,25,32)
+Main.BackgroundColor3 = Color3.fromRGB(22,22,30)
 Main.BorderSizePixel = 0
-Main.Active = true
 Main.Parent = Gui
 
 Instance.new("UICorner",Main).CornerRadius = UDim.new(0,12)
 
+-- HEADER
 local Header = Instance.new("Frame")
 Header.Size = UDim2.new(1,0,0,42)
 Header.BackgroundColor3 = Color3.fromRGB(35,35,48)
-Header.BorderSizePixel = 0
 Header.Active = true
 Header.Parent = Main
 
 Instance.new("UICorner",Header).CornerRadius = UDim.new(0,12)
 
 local Title = Instance.new("TextLabel")
-Title.Size = UDim2.new(1,-65,1,0)
+Title.Size = UDim2.new(1,-60,1,0)
 Title.Position = UDim2.fromOffset(12,0)
 Title.BackgroundTransparency = 1
-Title.Text = "DELTA ALL IN ONE"
+Title.Text = "CLY ALL IN ONE"
 Title.TextColor3 = Color3.new(1,1,1)
-Title.TextSize = 16
 Title.Font = Enum.Font.GothamBold
-Title.TextXAlignment = Enum.TextXAlignment.Left
+Title.TextSize = 15
 Title.Parent = Header
 
 local Minimize = Instance.new("TextButton")
 Minimize.Size = UDim2.fromOffset(38,30)
 Minimize.Position = UDim2.new(1,-45,0,6)
 Minimize.Text = "-"
-Minimize.TextSize = 23
-Minimize.Font = Enum.Font.GothamBold
-Minimize.BackgroundColor3 = Color3.fromRGB(65,65,80)
-Minimize.TextColor3 = Color3.new(1,1,1)
+Minimize.TextSize = 22
 Minimize.Parent = Header
 
-Instance.new("UICorner",Minimize).CornerRadius = UDim.new(0,7)
+-- FLOATING LOGO
+local Logo = Instance.new("ImageButton")
+Logo.Name = "CLY_LOGO"
+Logo.Size = UDim2.fromOffset(58,58)
+Logo.Position = UDim2.new(0,15,0.5,-29)
+Logo.BackgroundColor3 = Color3.fromRGB(15,15,25)
+Logo.Image = "rbxassetid://0" -- GANTI DENGAN ASSET ID FOTO CLY
+Logo.ScaleType = Enum.ScaleType.Crop
+Logo.Parent = Gui
 
--- DRAG UI
+Instance.new("UICorner",Logo).CornerRadius = UDim.new(1,0)
+
+local Stroke = Instance.new("UIStroke",Logo)
+Stroke.Color = Color3.fromRGB(40,120,255)
+Stroke.Thickness = 2
+
+-- DRAG MAIN UI
 local dragging = false
 local dragStart
 local startPos
@@ -67,6 +78,7 @@ local startPos
 Header.InputBegan:Connect(function(input)
     if input.UserInputType == Enum.UserInputType.Touch
     or input.UserInputType == Enum.UserInputType.MouseButton1 then
+
         if input.Position.X >= Minimize.AbsolutePosition.X then
             return
         end
@@ -84,10 +96,8 @@ UIS.InputChanged:Connect(function(input)
     ) then
         local delta = input.Position - dragStart
         Main.Position = UDim2.new(
-            startPos.X.Scale,
-            startPos.X.Offset + delta.X,
-            startPos.Y.Scale,
-            startPos.Y.Offset + delta.Y
+            startPos.X.Scale,startPos.X.Offset + delta.X,
+            startPos.Y.Scale,startPos.Y.Offset + delta.Y
         )
     end
 end)
@@ -99,30 +109,28 @@ UIS.InputEnded:Connect(function(input)
     end
 end)
 
--- MAIN SCROLL
+-- CONTENT SCROLL
 local Scroll = Instance.new("ScrollingFrame")
 Scroll.Size = UDim2.new(1,-12,1,-52)
 Scroll.Position = UDim2.fromOffset(6,46)
 Scroll.BackgroundTransparency = 1
 Scroll.BorderSizePixel = 0
 Scroll.ScrollBarThickness = 4
-Scroll.CanvasSize = UDim2.new(0,0,0,0)
 Scroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+Scroll.CanvasSize = UDim2.new(0,0,0,0)
 Scroll.Parent = Main
 
 local Layout = Instance.new("UIListLayout")
 Layout.Padding = UDim.new(0,8)
-Layout.SortOrder = Enum.SortOrder.LayoutOrder
 Layout.Parent = Scroll
 
 local Padding = Instance.new("UIPadding")
 Padding.PaddingTop = UDim.new(0,4)
-Padding.PaddingBottom = UDim.new(0,5)
 Padding.PaddingLeft = UDim.new(0,4)
 Padding.PaddingRight = UDim.new(0,4)
 Padding.Parent = Scroll
 
--- COMPACT PANEL
+-- COMPACT CONTENT
 local CompactPanel = Instance.new("Frame")
 CompactPanel.Size = UDim2.new(1,-12,0,90)
 CompactPanel.Position = UDim2.fromOffset(6,46)
@@ -136,65 +144,60 @@ CompactLayout.Parent = CompactPanel
 
 -- BUTTON CREATOR
 local function makeButton(parent,name,color)
-    local Button = Instance.new("TextButton")
-    Button.Size = UDim2.new(1,-8,0,42)
-    Button.BackgroundColor3 = color
-    Button.TextColor3 = Color3.new(1,1,1)
-    Button.TextSize = 14
-    Button.Font = Enum.Font.GothamBold
-    Button.Text = name
-    Button.Parent = parent
+    local button = Instance.new("TextButton")
+    button.Size = UDim2.new(1,-8,0,42)
+    button.BackgroundColor3 = color
+    button.TextColor3 = Color3.new(1,1,1)
+    button.TextSize = 14
+    button.Font = Enum.Font.GothamBold
+    button.Text = name
+    button.Parent = parent
 
-    Instance.new("UICorner",Button).CornerRadius = UDim.new(0,8)
-    return Button
+    Instance.new("UICorner",button).CornerRadius = UDim.new(0,8)
+    return button
 end
 
 -- SAVE POINT
-local SaveButton = makeButton(
-    CompactPanel,
-    "SAVE POINT",
-    Color3.fromRGB(45,100,175)
+local Save = makeButton(
+    CompactPanel,"SAVE POINT",Color3.fromRGB(45,100,175)
 )
 
-SaveButton.MouseButton1Click:Connect(function()
-    local Character = Player.Character
-    local Root = Character and Character:FindFirstChild("HumanoidRootPart")
+Save.MouseButton1Click:Connect(function()
+    local character = Player.Character
+    local root = character and character:FindFirstChild("HumanoidRootPart")
 
-    if Root then
-        SavedPosition = Root.CFrame
-        SaveButton.Text = "POINT SAVED!"
+    if root then
+        SavedPosition = root.CFrame
+        Save.Text = "POINT SAVED!"
         task.wait(1)
-        SaveButton.Text = "SAVE POINT"
+        Save.Text = "SAVE POINT"
     end
 end)
 
--- TELEPORT
-local TPButton = makeButton(
-    CompactPanel,
-    "TP TO SAVE",
-    Color3.fromRGB(45,100,175)
+-- TELEPORT TO SAVE
+local TP = makeButton(
+    CompactPanel,"TP TO SAVE",Color3.fromRGB(45,100,175)
 )
 
-TPButton.MouseButton1Click:Connect(function()
-    local Character = Player.Character
-    local Root = Character and Character:FindFirstChild("HumanoidRootPart")
+TP.MouseButton1Click:Connect(function()
+    local character = Player.Character
+    local root = character and character:FindFirstChild("HumanoidRootPart")
 
-    if Root and SavedPosition then
-        Root.CFrame = SavedPosition
+    if root and SavedPosition then
+        root.CFrame = SavedPosition
     else
-        TPButton.Text = "SAVE POINT FIRST!"
+        TP.Text = "SAVE POINT FIRST!"
         task.wait(1)
-        TPButton.Text = "TP TO SAVE"
+        TP.Text = "TP TO SAVE"
     end
 end)
 
--- TOGGLE CREATOR
+-- FEATURE TOGGLES
 local function createToggle(name,action)
     local enabled = false
+
     local Button = makeButton(
-        Scroll,
-        name.." : OFF",
-        Color3.fromRGB(150,40,40)
+        Scroll,name.." : OFF",Color3.fromRGB(150,40,40)
     )
 
     Button.MouseButton1Click:Connect(function()
@@ -245,18 +248,21 @@ createToggle("GO",function()
     Act:FireServer("go",0.30387835815773956)
 end)
 
--- MINIMIZE / RESTORE
+-- MINIMIZE / EXPAND
 Minimize.MouseButton1Click:Connect(function()
     Compact = not Compact
 
     Scroll.Visible = not Compact
     CompactPanel.Visible = Compact
 
-    if Compact then
-        Main.Size = UDim2.fromOffset(270,145)
-        Minimize.Text = "+"
-    else
-        Main.Size = UDim2.fromOffset(270,330)
-        Minimize.Text = "-"
-    end
+    Main.Size = Compact
+        and UDim2.fromOffset(270,145)
+        or UDim2.fromOffset(270,330)
+
+    Minimize.Text = Compact and "+" or "-"
+end)
+
+-- LOGO ON / OFF
+Logo.MouseButton1Click:Connect(function()
+    Main.Visible = not Main.Visible
 end)
