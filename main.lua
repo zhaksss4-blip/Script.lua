@@ -1,7 +1,4 @@
-
--- DELTA ALL IN ONE CLY
--- Floating Logo + Draggable + Compact UI
--- Save Point + Teleport + Original Features
+-- CLY ALL IN ONE
 
 local Players = game:GetService("Players")
 local UIS = game:GetService("UserInputService")
@@ -60,7 +57,7 @@ Logo.Name = "CLY_LOGO"
 Logo.Size = UDim2.fromOffset(58,58)
 Logo.Position = UDim2.new(0,15,0.5,-29)
 Logo.BackgroundColor3 = Color3.fromRGB(15,15,25)
-Logo.Image = "rbxassetid://0" -- GANTI DENGAN ASSET ID FOTO CLY
+Logo.Image = "rbxassetid://83202089292674"
 Logo.ScaleType = Enum.ScaleType.Crop
 Logo.Parent = Gui
 
@@ -109,6 +106,60 @@ UIS.InputEnded:Connect(function(input)
     end
 end)
 
+-- DRAG LOGO + TAP TO HIDE UI
+local logoDragging = false
+local logoMoved = false
+local logoStart
+local logoPosition
+local activeLogoInput
+
+Logo.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.Touch
+    or input.UserInputType == Enum.UserInputType.MouseButton1 then
+
+        logoDragging = true
+        logoMoved = false
+        activeLogoInput = input
+        logoStart = input.Position
+        logoPosition = Logo.Position
+    end
+end)
+
+UIS.InputChanged:Connect(function(input)
+    if logoDragging and (
+        input.UserInputType == Enum.UserInputType.Touch
+        or input.UserInputType == Enum.UserInputType.MouseMovement
+    ) then
+        local delta = input.Position - logoStart
+
+        if delta.Magnitude > 8 then
+            logoMoved = true
+        end
+
+        Logo.Position = UDim2.new(
+            logoPosition.X.Scale,
+            logoPosition.X.Offset + delta.X,
+            logoPosition.Y.Scale,
+            logoPosition.Y.Offset + delta.Y
+        )
+    end
+end)
+
+UIS.InputEnded:Connect(function(input)
+    if logoDragging and (
+        input.UserInputType == Enum.UserInputType.Touch
+        or input.UserInputType == Enum.UserInputType.MouseButton1
+    ) then
+        logoDragging = false
+
+        if not logoMoved then
+            Main.Visible = not Main.Visible
+        end
+
+        activeLogoInput = nil
+    end
+end)
+
 -- CONTENT SCROLL
 local Scroll = Instance.new("ScrollingFrame")
 Scroll.Size = UDim2.new(1,-12,1,-52)
@@ -130,9 +181,9 @@ Padding.PaddingLeft = UDim.new(0,4)
 Padding.PaddingRight = UDim.new(0,4)
 Padding.Parent = Scroll
 
--- COMPACT CONTENT
+-- COMPACT PANEL
 local CompactPanel = Instance.new("Frame")
-CompactPanel.Size = UDim2.new(1,-12,0,90)
+CompactPanel.Size = UDim2.new(1,-12,0,100)
 CompactPanel.Position = UDim2.fromOffset(6,46)
 CompactPanel.BackgroundTransparency = 1
 CompactPanel.Visible = false
@@ -174,7 +225,7 @@ Save.MouseButton1Click:Connect(function()
     end
 end)
 
--- TELEPORT TO SAVE
+-- TP TO SAVE
 local TP = makeButton(
     CompactPanel,"TP TO SAVE",Color3.fromRGB(45,100,175)
 )
@@ -256,72 +307,8 @@ Minimize.MouseButton1Click:Connect(function()
     CompactPanel.Visible = Compact
 
     Main.Size = Compact
-        and UDim2.fromOffset(270,145)
+        and UDim2.fromOffset(270,155)
         or UDim2.fromOffset(270,330)
 
     Minimize.Text = Compact and "+" or "-"
-end)
-
--- FLOATING LOGO CLY
-local Logo = Instance.new("ImageButton")
-Logo.Name = "CLY_LOGO"
-Logo.Size = UDim2.fromOffset(58,58)
-Logo.Position = UDim2.new(0,15,0.5,-29)
-Logo.BackgroundColor3 = Color3.fromRGB(15,15,25)
-Logo.Image = "rbxassetid://83202089292674"
-Logo.ScaleType = Enum.ScaleType.Crop
-Logo.Parent = Gui
-
-Instance.new("UICorner",Logo).CornerRadius = UDim.new(1,0)
-
-local Stroke = Instance.new("UIStroke",Logo)
-Stroke.Color = Color3.fromRGB(40,120,255)
-Stroke.Thickness = 2
-
--- DRAG + CLICK LOGO
-local draggingLogo = false
-local movedLogo = false
-local dragStartLogo
-local startLogoPos
-
-Logo.InputBegan:Connect(function(input)
-    if input.UserInputType == Enum.UserInputType.Touch
-    or input.UserInputType == Enum.UserInputType.MouseButton1 then
-        draggingLogo = true
-        movedLogo = false
-        dragStartLogo = input.Position
-        startLogoPos = Logo.Position
-    end
-end)
-
-UIS.InputChanged:Connect(function(input)
-    if draggingLogo and (
-        input.UserInputType == Enum.UserInputType.Touch
-        or input.UserInputType == Enum.UserInputType.MouseMovement
-    ) then
-        local delta = input.Position - dragStartLogo
-        if delta.Magnitude > 5 then
-            movedLogo = true
-        end
-
-        Logo.Position = UDim2.new(
-            startLogoPos.X.Scale,
-            startLogoPos.X.Offset + delta.X,
-            startLogoPos.Y.Scale,
-            startLogoPos.Y.Offset + delta.Y
-        )
-    end
-end)
-
-UIS.InputEnded:Connect(function(input)
-    if draggingLogo and (
-        input.UserInputType == Enum.UserInputType.Touch
-        or input.UserInputType == Enum.UserInputType.MouseButton1
-    ) then
-        draggingLogo = false
-
-        if not movedLogo then
-            Main.Visible = not Main.Visible
-        end
-    end
 end)
