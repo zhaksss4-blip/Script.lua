@@ -123,9 +123,11 @@ UIS.InputChanged:Connect(function(input)
         or input.UserInputType == Enum.UserInputType.MouseMovement
     ) then
         local delta = input.Position - logoStart
+
         if delta.Magnitude > 8 then
             logoMoved = true
         end
+
         Logo.Position = UDim2.new(
             logoPosition.X.Scale,
             logoPosition.X.Offset + delta.X,
@@ -141,6 +143,7 @@ UIS.InputEnded:Connect(function(input)
         or input.UserInputType == Enum.UserInputType.MouseButton1
     ) then
         logoDragging = false
+
         if not logoMoved then
             Main.Visible = not Main.Visible
         end
@@ -202,6 +205,7 @@ local Save = makeButton(
 Save.MouseButton1Click:Connect(function()
     local character = Player.Character
     local root = character and character:FindFirstChild("HumanoidRootPart")
+
     if root then
         SavedPosition = root.CFrame
         Save.Text = "POINT SAVED!"
@@ -218,6 +222,7 @@ local TP = makeButton(
 TP.MouseButton1Click:Connect(function()
     local character = Player.Character
     local root = character and character:FindFirstChild("HumanoidRootPart")
+
     if root and SavedPosition then
         root.CFrame = SavedPosition
     else
@@ -283,7 +288,7 @@ createToggle("GO",function()
     Act:FireServer("go",0.30387835815773956)
 end)
 
--- AUTO TP TO SAVE (2 SECONDS)
+-- AUTO TP TO SAVE: 2 SECONDS
 createToggle("AUTO TP TO SAVE",function()
     if not SavedPosition then
         return
@@ -294,6 +299,20 @@ createToggle("AUTO TP TO SAVE",function()
 
     if root then
         root.CFrame = SavedPosition
+    end
+end,2)
+
+-- AUTO CHALLENGE: 2 SECONDS
+createToggle("AUTO CHALLENGE",function()
+    for _,obj in ipairs(workspace:GetDescendants()) do
+        if obj:IsA("ProximityPrompt")
+        and obj.ActionText == "Challenge" then
+
+            obj:InputHoldBegin()
+            task.wait(obj.HoldDuration)
+            obj:InputHoldEnd()
+            break
+        end
     end
 end,2)
 
