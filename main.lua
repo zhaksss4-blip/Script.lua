@@ -22,7 +22,6 @@ Main.Position = UDim2.new(0.5,-135,0.5,-165)
 Main.BackgroundColor3 = Color3.fromRGB(22,22,30)
 Main.BorderSizePixel = 0
 Main.Parent = Gui
-
 Instance.new("UICorner",Main).CornerRadius = UDim.new(0,12)
 
 -- HEADER
@@ -31,7 +30,6 @@ Header.Size = UDim2.new(1,0,0,42)
 Header.BackgroundColor3 = Color3.fromRGB(35,35,48)
 Header.Active = true
 Header.Parent = Main
-
 Instance.new("UICorner",Header).CornerRadius = UDim.new(0,12)
 
 local Title = Instance.new("TextLabel")
@@ -60,7 +58,6 @@ Logo.BackgroundColor3 = Color3.fromRGB(15,15,25)
 Logo.Image = "rbxassetid://83202089292674"
 Logo.ScaleType = Enum.ScaleType.Crop
 Logo.Parent = Gui
-
 Instance.new("UICorner",Logo).CornerRadius = UDim.new(1,0)
 
 local Stroke = Instance.new("UIStroke",Logo)
@@ -75,11 +72,9 @@ local startPos
 Header.InputBegan:Connect(function(input)
     if input.UserInputType == Enum.UserInputType.Touch
     or input.UserInputType == Enum.UserInputType.MouseButton1 then
-
         if input.Position.X >= Minimize.AbsolutePosition.X then
             return
         end
-
         dragging = true
         dragStart = input.Position
         startPos = Main.Position
@@ -111,15 +106,12 @@ local logoDragging = false
 local logoMoved = false
 local logoStart
 local logoPosition
-local activeLogoInput
 
 Logo.InputBegan:Connect(function(input)
     if input.UserInputType == Enum.UserInputType.Touch
     or input.UserInputType == Enum.UserInputType.MouseButton1 then
-
         logoDragging = true
         logoMoved = false
-        activeLogoInput = input
         logoStart = input.Position
         logoPosition = Logo.Position
     end
@@ -131,11 +123,9 @@ UIS.InputChanged:Connect(function(input)
         or input.UserInputType == Enum.UserInputType.MouseMovement
     ) then
         local delta = input.Position - logoStart
-
         if delta.Magnitude > 8 then
             logoMoved = true
         end
-
         Logo.Position = UDim2.new(
             logoPosition.X.Scale,
             logoPosition.X.Offset + delta.X,
@@ -151,12 +141,9 @@ UIS.InputEnded:Connect(function(input)
         or input.UserInputType == Enum.UserInputType.MouseButton1
     ) then
         logoDragging = false
-
         if not logoMoved then
             Main.Visible = not Main.Visible
         end
-
-        activeLogoInput = nil
     end
 end)
 
@@ -203,7 +190,6 @@ local function makeButton(parent,name,color)
     button.Font = Enum.Font.GothamBold
     button.Text = name
     button.Parent = parent
-
     Instance.new("UICorner",button).CornerRadius = UDim.new(0,8)
     return button
 end
@@ -216,7 +202,6 @@ local Save = makeButton(
 Save.MouseButton1Click:Connect(function()
     local character = Player.Character
     local root = character and character:FindFirstChild("HumanoidRootPart")
-
     if root then
         SavedPosition = root.CFrame
         Save.Text = "POINT SAVED!"
@@ -233,7 +218,6 @@ local TP = makeButton(
 TP.MouseButton1Click:Connect(function()
     local character = Player.Character
     local root = character and character:FindFirstChild("HumanoidRootPart")
-
     if root and SavedPosition then
         root.CFrame = SavedPosition
     else
@@ -244,7 +228,7 @@ TP.MouseButton1Click:Connect(function()
 end)
 
 -- FEATURE TOGGLES
-local function createToggle(name,action)
+local function createToggle(name,action,interval)
     local enabled = false
 
     local Button = makeButton(
@@ -273,7 +257,7 @@ local function createToggle(name,action)
                         break
                     end
 
-                    task.wait(1)
+                    task.wait(interval or 1)
                 end
             end)
         end
@@ -298,6 +282,20 @@ end)
 createToggle("GO",function()
     Act:FireServer("go",0.30387835815773956)
 end)
+
+-- AUTO TP TO SAVE (2 SECONDS)
+createToggle("AUTO TP TO SAVE",function()
+    if not SavedPosition then
+        return
+    end
+
+    local character = Player.Character
+    local root = character and character:FindFirstChild("HumanoidRootPart")
+
+    if root then
+        root.CFrame = SavedPosition
+    end
+end,2)
 
 -- MINIMIZE / EXPAND
 Minimize.MouseButton1Click:Connect(function()
