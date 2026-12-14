@@ -1,12 +1,9 @@
 -- CLY ALL IN ONE
--- PLAYER / FARMING / SHOP
+-- PLAYER | FARMING | SHOP
 
 local Players = game:GetService("Players")
 local UIS = game:GetService("UserInputService")
-local RS = game:GetService("ReplicatedStorage")
-
 local Player = Players.LocalPlayer
-local Act = RS:WaitForChild("Remotes"):WaitForChild("Act")
 
 local SavedPosition
 local Compact = false
@@ -18,8 +15,8 @@ Gui.Parent = game:GetService("CoreGui")
 
 -- MAIN
 local Main = Instance.new("Frame")
-Main.Size = UDim2.fromOffset(280,390)
-Main.Position = UDim2.new(0.5,-140,0.5,-195)
+Main.Size = UDim2.fromOffset(270,390)
+Main.Position = UDim2.new(0.5,-135,0.5,-195)
 Main.BackgroundColor3 = Color3.fromRGB(22,22,30)
 Main.BorderSizePixel = 0
 Main.Parent = Gui
@@ -34,13 +31,13 @@ Header.Parent = Main
 Instance.new("UICorner",Header).CornerRadius = UDim.new(0,12)
 
 local Title = Instance.new("TextLabel")
-Title.Size = UDim2.new(1,-60,1,0)
+Title.Size = UDim2.new(1,-55,1,0)
 Title.Position = UDim2.fromOffset(12,0)
 Title.BackgroundTransparency = 1
 Title.Text = "CLY ALL IN ONE"
 Title.TextColor3 = Color3.new(1,1,1)
 Title.Font = Enum.Font.GothamBold
-Title.TextSize = 15
+Title.TextSize = 14
 Title.Parent = Header
 
 local Minimize = Instance.new("TextButton")
@@ -51,8 +48,8 @@ Minimize.Parent = Header
 
 -- LOGO
 local Logo = Instance.new("TextButton")
-Logo.Size = UDim2.fromOffset(52,52)
-Logo.Position = UDim2.new(0,15,0.5,-26)
+Logo.Size = UDim2.fromOffset(50,50)
+Logo.Position = UDim2.new(0,15,0.5,-25)
 Logo.Text = "CLY"
 Logo.TextColor3 = Color3.new(1,1,1)
 Logo.Font = Enum.Font.GothamBold
@@ -64,7 +61,7 @@ Logo.MouseButton1Click:Connect(function()
     Main.Visible = not Main.Visible
 end)
 
--- DRAG
+-- DRAG MAIN
 local dragging = false
 local dragStart
 local startPos
@@ -98,9 +95,23 @@ UIS.InputEnded:Connect(function(input)
     end
 end)
 
--- TABS
+-- BUTTON CREATOR
+local function makeButton(parent,name,color)
+    local b = Instance.new("TextButton")
+    b.Size = UDim2.new(1,-8,0,38)
+    b.BackgroundColor3 = color or Color3.fromRGB(45,100,175)
+    b.TextColor3 = Color3.new(1,1,1)
+    b.TextSize = 12
+    b.Font = Enum.Font.GothamBold
+    b.Text = name
+    b.Parent = parent
+    Instance.new("UICorner",b).CornerRadius = UDim.new(0,8)
+    return b
+end
+
+-- CONTENT
 local Tabs = Instance.new("Frame")
-Tabs.Size = UDim2.new(1,-12,0,36)
+Tabs.Size = UDim2.new(1,-12,0,34)
 Tabs.Position = UDim2.fromOffset(6,48)
 Tabs.BackgroundTransparency = 1
 Tabs.Parent = Main
@@ -110,10 +121,9 @@ TabLayout.FillDirection = Enum.FillDirection.Horizontal
 TabLayout.Padding = UDim.new(0,5)
 TabLayout.Parent = Tabs
 
--- CONTENT
 local Content = Instance.new("Frame")
-Content.Size = UDim2.new(1,-12,1,-94)
-Content.Position = UDim2.fromOffset(6,90)
+Content.Size = UDim2.new(1,-12,1,-92)
+Content.Position = UDim2.fromOffset(6,88)
 Content.BackgroundTransparency = 1
 Content.Parent = Main
 
@@ -125,43 +135,23 @@ for _,name in ipairs({"PLAYER","FARMING","SHOP"}) do
     page.Size = UDim2.fromScale(1,1)
     page.BackgroundTransparency = 1
     page.BorderSizePixel = 0
-    page.ScrollBarThickness = 4
+    page.ScrollBarThickness = 3
     page.AutomaticCanvasSize = Enum.AutomaticSize.Y
     page.CanvasSize = UDim2.new(0,0,0,0)
     page.Visible = false
     page.Parent = Content
 
     local layout = Instance.new("UIListLayout")
-    layout.Padding = UDim.new(0,8)
+    layout.Padding = UDim.new(0,7)
     layout.Parent = page
-
-    local padding = Instance.new("UIPadding")
-    padding.PaddingTop = UDim.new(0,5)
-    padding.PaddingLeft = UDim.new(0,4)
-    padding.PaddingRight = UDim.new(0,4)
-    padding.Parent = page
 
     Pages[name] = page
 end
 
--- BUTTON
-local function makeButton(parent,name,color)
-    local b = Instance.new("TextButton")
-    b.Size = UDim2.new(1,-8,0,42)
-    b.BackgroundColor3 = color or Color3.fromRGB(45,100,175)
-    b.TextColor3 = Color3.new(1,1,1)
-    b.TextSize = 13
-    b.Font = Enum.Font.GothamBold
-    b.Text = name
-    b.Parent = parent
-    Instance.new("UICorner",b).CornerRadius = UDim.new(0,8)
-    return b
-end
-
--- TAB BUTTON
+-- TAB CREATOR
 local function makeTab(name)
     local b = Instance.new("TextButton")
-    b.Size = UDim2.fromOffset(85,34)
+    b.Size = UDim2.fromOffset(85,32)
     b.Text = name
     b.TextColor3 = Color3.new(1,1,1)
     b.BackgroundColor3 = Color3.fromRGB(45,70,110)
@@ -194,8 +184,7 @@ local function createToggle(parent,name)
 
     button.MouseButton1Click:Connect(function()
         enabled = not enabled
-
-        button.Text = name ..
+        button.Text = name..
             (enabled and " : ON" or " : OFF")
 
         button.BackgroundColor3 = enabled
@@ -207,20 +196,13 @@ local function createToggle(parent,name)
 end
 
 -- PLAYER
-local SpeedTitle = Instance.new("TextLabel")
-SpeedTitle.Size = UDim2.new(1,-8,0,28)
-SpeedTitle.BackgroundTransparency = 1
-SpeedTitle.Text = "WALK SPEED"
-SpeedTitle.TextColor3 = Color3.new(1,1,1)
-SpeedTitle.Font = Enum.Font.GothamBold
-SpeedTitle.Parent = Pages.PLAYER
-
 local SpeedInput = Instance.new("TextBox")
-SpeedInput.Size = UDim2.new(1,-8,0,40)
+SpeedInput.Size = UDim2.new(1,-8,0,38)
 SpeedInput.BackgroundColor3 = Color3.fromRGB(40,40,55)
 SpeedInput.TextColor3 = Color3.new(1,1,1)
-SpeedInput.PlaceholderText = "Masukkan speed"
+SpeedInput.PlaceholderText = "Speed nominal"
 SpeedInput.Text = "16"
+SpeedInput.TextSize = 12
 SpeedInput.Parent = Pages.PLAYER
 
 local SpeedButton = makeButton(
@@ -245,9 +227,7 @@ createToggle(Pages.PLAYER,"FLY (UI ONLY)")
 createToggle(Pages.PLAYER,"NOCLIP (UI ONLY)")
 
 -- FARMING
-local Save = makeButton(
-    Pages.FARMING,"SAVE POINT"
-)
+local Save = makeButton(Pages.FARMING,"SAVE POINT")
 
 Save.MouseButton1Click:Connect(function()
     local char = Player.Character
@@ -261,9 +241,7 @@ Save.MouseButton1Click:Connect(function()
     end
 end)
 
-local TP = makeButton(
-    Pages.FARMING,"TP TO SAVE"
-)
+local TP = makeButton(Pages.FARMING,"TP TO SAVE")
 
 TP.MouseButton1Click:Connect(function()
     local char = Player.Character
@@ -279,13 +257,37 @@ TP.MouseButton1Click:Connect(function()
 end)
 
 local AutoTP = false
-local AutoButton = createToggle(
-    Pages.FARMING,"AUTO TP TO SAVE"
+
+local AutoButton = makeButton(
+    Pages.FARMING,"AUTO TP TO SAVE : OFF",
+    Color3.fromRGB(150,40,40)
 )
 
 AutoButton.MouseButton1Click:Connect(function()
-    -- Toggle state is handled by its own UI.
-    -- Automatic teleport requires a supported game implementation.
+    AutoTP = not AutoTP
+
+    AutoButton.Text = AutoTP
+        and "AUTO TP TO SAVE : ON"
+        or "AUTO TP TO SAVE : OFF"
+
+    AutoButton.BackgroundColor3 = AutoTP
+        and Color3.fromRGB(25,150,65)
+        or Color3.fromRGB(150,40,40)
+
+    if AutoTP then
+        task.spawn(function()
+            while AutoTP do
+                local char = Player.Character
+                local root = char and char:FindFirstChild("HumanoidRootPart")
+
+                if root and SavedPosition then
+                    root.CFrame = SavedPosition
+                end
+
+                task.wait(2)
+            end
+        end)
+    end
 end)
 
 makeButton(Pages.FARMING,"START")
@@ -293,22 +295,22 @@ makeButton(Pages.FARMING,"FINISH")
 
 -- SHOP
 local Items = {
-    "Wooden Crate",
-    "Stone Crate",
-    "Iron Crate",
-    "Gold Crate",
-    "Diamond Crate",
-    "Obsidian Crate",
-    "Pickaxe Crate",
-    "Dagger Crate",
-    "Sword Crate",
-    "Axe Crate",
-    "Shield Crate",
-    "Bow Crate"
+    {"Wooden Crate","wooden"},
+    {"Stone Crate","stone"},
+    {"Iron Crate","iron"},
+    {"Gold Crate","gold"},
+    {"Diamond Crate","diamond"},
+    {"Obsidian Crate","obsidian"},
+    {"Pickaxe Crate","pickaxe"},
+    {"Dagger Crate","dagger"},
+    {"Sword Crate","sword"},
+    {"Axe Crate","axe"},
+    {"Shield Crate","shield"},
+    {"Bow Crate","bow"}
 }
 
 for _,item in ipairs(Items) do
-    createToggle(Pages.SHOP,item)
+    createToggle(Pages.SHOP,item[1])
 end
 
 -- MINIMIZE
@@ -319,8 +321,8 @@ Minimize.MouseButton1Click:Connect(function()
     Tabs.Visible = not Compact
 
     Main.Size = Compact
-        and UDim2.fromOffset(280,48)
-        or UDim2.fromOffset(280,390)
+        and UDim2.fromOffset(270,48)
+        or UDim2.fromOffset(270,390)
 
     Minimize.Text = Compact and "+" or "-"
 end)
