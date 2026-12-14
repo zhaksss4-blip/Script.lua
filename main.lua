@@ -2,11 +2,8 @@
 
 local Players = game:GetService("Players")
 local UIS = game:GetService("UserInputService")
-local RS = game:GetService("ReplicatedStorage")
 
 local Player = Players.LocalPlayer
-local Act = RS:WaitForChild("Remotes"):WaitForChild("Act")
-
 local SavedPosition
 local Compact = false
 
@@ -17,8 +14,8 @@ Gui.Parent = game:GetService("CoreGui")
 
 -- MAIN UI
 local Main = Instance.new("Frame")
-Main.Size = UDim2.fromOffset(270,330)
-Main.Position = UDim2.new(0.5,-135,0.5,-165)
+Main.Size = UDim2.fromOffset(280, 390)
+Main.Position = UDim2.new(0.5,-140,0.5,-195)
 Main.BackgroundColor3 = Color3.fromRGB(22,22,30)
 Main.BorderSizePixel = 0
 Main.Parent = Gui
@@ -33,7 +30,7 @@ Header.Parent = Main
 Instance.new("UICorner",Header).CornerRadius = UDim.new(0,12)
 
 local Title = Instance.new("TextLabel")
-Title.Size = UDim2.new(1,-60,1,0)
+Title.Size = UDim2.new(1,-55,1,0)
 Title.Position = UDim2.fromOffset(12,0)
 Title.BackgroundTransparency = 1
 Title.Text = "CLY ALL IN ONE"
@@ -46,25 +43,20 @@ local Minimize = Instance.new("TextButton")
 Minimize.Size = UDim2.fromOffset(38,30)
 Minimize.Position = UDim2.new(1,-45,0,6)
 Minimize.Text = "-"
-Minimize.TextSize = 22
 Minimize.Parent = Header
 
 -- FLOATING LOGO
-local Logo = Instance.new("ImageButton")
-Logo.Name = "CLY_LOGO"
-Logo.Size = UDim2.fromOffset(58,58)
-Logo.Position = UDim2.new(0,15,0.5,-29)
+local Logo = Instance.new("TextButton")
+Logo.Size = UDim2.fromOffset(48,48)
+Logo.Position = UDim2.new(0,15,0.5,-24)
+Logo.Text = "CLY"
+Logo.TextColor3 = Color3.new(1,1,1)
+Logo.Font = Enum.Font.GothamBold
 Logo.BackgroundColor3 = Color3.fromRGB(15,15,25)
-Logo.Image = "rbxassetid://83202089292674"
-Logo.ScaleType = Enum.ScaleType.Crop
 Logo.Parent = Gui
 Instance.new("UICorner",Logo).CornerRadius = UDim.new(1,0)
 
-local Stroke = Instance.new("UIStroke",Logo)
-Stroke.Color = Color3.fromRGB(40,120,255)
-Stroke.Thickness = 2
-
--- DRAG MAIN UI
+-- DRAG MAIN
 local dragging = false
 local dragStart
 local startPos
@@ -72,9 +64,6 @@ local startPos
 Header.InputBegan:Connect(function(input)
     if input.UserInputType == Enum.UserInputType.Touch
     or input.UserInputType == Enum.UserInputType.MouseButton1 then
-        if input.Position.X >= Minimize.AbsolutePosition.X then
-            return
-        end
         dragging = true
         dragStart = input.Position
         startPos = Main.Position
@@ -88,8 +77,8 @@ UIS.InputChanged:Connect(function(input)
     ) then
         local delta = input.Position - dragStart
         Main.Position = UDim2.new(
-            startPos.X.Scale,startPos.X.Offset + delta.X,
-            startPos.Y.Scale,startPos.Y.Offset + delta.Y
+            startPos.X.Scale,startPos.X.Offset+delta.X,
+            startPos.Y.Scale,startPos.Y.Offset+delta.Y
         )
     end
 end)
@@ -101,110 +90,136 @@ UIS.InputEnded:Connect(function(input)
     end
 end)
 
--- DRAG LOGO + TAP TO HIDE UI
-local logoDragging = false
-local logoMoved = false
-local logoStart
-local logoPosition
-
-Logo.InputBegan:Connect(function(input)
-    if input.UserInputType == Enum.UserInputType.Touch
-    or input.UserInputType == Enum.UserInputType.MouseButton1 then
-        logoDragging = true
-        logoMoved = false
-        logoStart = input.Position
-        logoPosition = Logo.Position
-    end
+Logo.MouseButton1Click:Connect(function()
+    Main.Visible = not Main.Visible
 end)
 
-UIS.InputChanged:Connect(function(input)
-    if logoDragging and (
-        input.UserInputType == Enum.UserInputType.Touch
-        or input.UserInputType == Enum.UserInputType.MouseMovement
-    ) then
-        local delta = input.Position - logoStart
+-- TAB BUTTONS
+local Tabs = Instance.new("Frame")
+Tabs.Size = UDim2.new(1,-12,0,38)
+Tabs.Position = UDim2.fromOffset(6,48)
+Tabs.BackgroundTransparency = 1
+Tabs.Parent = Main
 
-        if delta.Magnitude > 8 then
-            logoMoved = true
-        end
+local TabLayout = Instance.new("UIListLayout")
+TabLayout.FillDirection = Enum.FillDirection.Horizontal
+TabLayout.Padding = UDim.new(0,5)
+TabLayout.Parent = Tabs
 
-        Logo.Position = UDim2.new(
-            logoPosition.X.Scale,
-            logoPosition.X.Offset + delta.X,
-            logoPosition.Y.Scale,
-            logoPosition.Y.Offset + delta.Y
-        )
-    end
-end)
+-- CONTENT
+local Content = Instance.new("Frame")
+Content.Size = UDim2.new(1,-12,1,-94)
+Content.Position = UDim2.fromOffset(6,90)
+Content.BackgroundTransparency = 1
+Content.Parent = Main
 
-UIS.InputEnded:Connect(function(input)
-    if logoDragging and (
-        input.UserInputType == Enum.UserInputType.Touch
-        or input.UserInputType == Enum.UserInputType.MouseButton1
-    ) then
-        logoDragging = false
+local Pages = {}
 
-        if not logoMoved then
-            Main.Visible = not Main.Visible
-        end
-    end
-end)
+for _,name in ipairs({"PLAYER","FARMING","SHOP"}) do
+    local Page = Instance.new("ScrollingFrame")
+    Page.Name = name
+    Page.Size = UDim2.fromScale(1,1)
+    Page.BackgroundTransparency = 1
+    Page.BorderSizePixel = 0
+    Page.ScrollBarThickness = 4
+    Page.AutomaticCanvasSize = Enum.AutomaticSize.Y
+    Page.CanvasSize = UDim2.new(0,0,0,0)
+    Page.Visible = false
+    Page.Parent = Content
 
--- CONTENT SCROLL
-local Scroll = Instance.new("ScrollingFrame")
-Scroll.Size = UDim2.new(1,-12,1,-52)
-Scroll.Position = UDim2.fromOffset(6,46)
-Scroll.BackgroundTransparency = 1
-Scroll.BorderSizePixel = 0
-Scroll.ScrollBarThickness = 4
-Scroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
-Scroll.CanvasSize = UDim2.new(0,0,0,0)
-Scroll.Parent = Main
+    local Layout = Instance.new("UIListLayout")
+    Layout.Padding = UDim.new(0,8)
+    Layout.Parent = Page
 
-local Layout = Instance.new("UIListLayout")
-Layout.Padding = UDim.new(0,8)
-Layout.Parent = Scroll
-
-local Padding = Instance.new("UIPadding")
-Padding.PaddingTop = UDim.new(0,4)
-Padding.PaddingLeft = UDim.new(0,4)
-Padding.PaddingRight = UDim.new(0,4)
-Padding.Parent = Scroll
-
--- COMPACT PANEL
-local CompactPanel = Instance.new("Frame")
-CompactPanel.Size = UDim2.new(1,-12,0,100)
-CompactPanel.Position = UDim2.fromOffset(6,46)
-CompactPanel.BackgroundTransparency = 1
-CompactPanel.Visible = false
-CompactPanel.Parent = Main
-
-local CompactLayout = Instance.new("UIListLayout")
-CompactLayout.Padding = UDim.new(0,8)
-CompactLayout.Parent = CompactPanel
-
--- BUTTON CREATOR
-local function makeButton(parent,name,color)
-    local button = Instance.new("TextButton")
-    button.Size = UDim2.new(1,-8,0,42)
-    button.BackgroundColor3 = color
-    button.TextColor3 = Color3.new(1,1,1)
-    button.TextSize = 14
-    button.Font = Enum.Font.GothamBold
-    button.Text = name
-    button.Parent = parent
-    Instance.new("UICorner",button).CornerRadius = UDim.new(0,8)
-    return button
+    Pages[name] = Page
 end
 
--- SAVE POINT
+local function makeButton(parent,name,color)
+    local b = Instance.new("TextButton")
+    b.Size = UDim2.new(1,-8,0,42)
+    b.BackgroundColor3 = color or Color3.fromRGB(45,100,175)
+    b.TextColor3 = Color3.new(1,1,1)
+    b.TextSize = 14
+    b.Font = Enum.Font.GothamBold
+    b.Text = name
+    b.Parent = parent
+    Instance.new("UICorner",b).CornerRadius = UDim.new(0,8)
+    return b
+end
+
+local function makeTab(name)
+    local b = Instance.new("TextButton")
+    b.Size = UDim2.fromOffset(85,34)
+    b.Text = name
+    b.TextColor3 = Color3.new(1,1,1)
+    b.BackgroundColor3 = Color3.fromRGB(45,70,110)
+    b.Font = Enum.Font.GothamBold
+    b.TextSize = 11
+    b.Parent = Tabs
+
+    b.MouseButton1Click:Connect(function()
+        for _,page in pairs(Pages) do
+            page.Visible = false
+        end
+        Pages[name].Visible = true
+    end)
+end
+
+makeTab("PLAYER")
+makeTab("FARMING")
+makeTab("SHOP")
+
+Pages.PLAYER.Visible = true
+
+-- PLAYER: SPEED
+local SpeedLabel = Instance.new("TextLabel")
+SpeedLabel.Size = UDim2.new(1,-8,0,30)
+SpeedLabel.BackgroundTransparency = 1
+SpeedLabel.Text = "WALK SPEED"
+SpeedLabel.TextColor3 = Color3.new(1,1,1)
+SpeedLabel.Font = Enum.Font.GothamBold
+SpeedLabel.Parent = Pages.PLAYER
+
+local SpeedInput = Instance.new("TextBox")
+SpeedInput.Size = UDim2.new(1,-8,0,40)
+SpeedInput.BackgroundColor3 = Color3.fromRGB(40,40,55)
+SpeedInput.TextColor3 = Color3.new(1,1,1)
+SpeedInput.PlaceholderText = "Masukkan speed (contoh: 16)"
+SpeedInput.Text = "16"
+SpeedInput.Parent = Pages.PLAYER
+
+local SpeedButton = makeButton(
+    Pages.PLAYER,"APPLY SPEED",Color3.fromRGB(35,130,75)
+)
+
+SpeedButton.MouseButton1Click:Connect(function()
+    local value = tonumber(SpeedInput.Text)
+    local char = Player.Character
+    local humanoid = char and char:FindFirstChildOfClass("Humanoid")
+
+    if humanoid and value then
+        humanoid.WalkSpeed = math.clamp(value,0,100)
+        SpeedButton.Text = "SPEED APPLIED"
+        task.wait(1)
+        SpeedButton.Text = "APPLY SPEED"
+    end
+end)
+
+-- PLAYER: STATUS
+makeButton(Pages.PLAYER,"FLY - SERVER IMPLEMENTATION REQUIRED",
+    Color3.fromRGB(70,70,85))
+
+makeButton(Pages.PLAYER,"NOCLIP - SERVER IMPLEMENTATION REQUIRED",
+    Color3.fromRGB(70,70,85))
+
+-- FARMING: SAVE POINT
 local Save = makeButton(
-    CompactPanel,"SAVE POINT",Color3.fromRGB(45,100,175)
+    Pages.FARMING,"SAVE POINT"
 )
 
 Save.MouseButton1Click:Connect(function()
-    local character = Player.Character
-    local root = character and character:FindFirstChild("HumanoidRootPart")
+    local char = Player.Character
+    local root = char and char:FindFirstChild("HumanoidRootPart")
 
     if root then
         SavedPosition = root.CFrame
@@ -216,12 +231,12 @@ end)
 
 -- TP TO SAVE
 local TP = makeButton(
-    CompactPanel,"TP TO SAVE",Color3.fromRGB(45,100,175)
+    Pages.FARMING,"TP TO SAVE"
 )
 
 TP.MouseButton1Click:Connect(function()
-    local character = Player.Character
-    local root = character and character:FindFirstChild("HumanoidRootPart")
+    local char = Player.Character
+    local root = char and char:FindFirstChild("HumanoidRootPart")
 
     if root and SavedPosition then
         root.CFrame = SavedPosition
@@ -232,100 +247,77 @@ TP.MouseButton1Click:Connect(function()
     end
 end)
 
--- FEATURE TOGGLES
-local function createToggle(name,action,interval)
-    local enabled = false
+-- AUTO TP
+local AutoTP = false
 
-    local Button = makeButton(
-        Scroll,name.." : OFF",Color3.fromRGB(150,40,40)
-    )
+local AutoButton = makeButton(
+    Pages.FARMING,"AUTO TP TO SAVE : OFF"
+)
 
-    Button.MouseButton1Click:Connect(function()
-        enabled = not enabled
+AutoButton.MouseButton1Click:Connect(function()
+    AutoTP = not AutoTP
 
-        Button.Text = name..(enabled and " : ON" or " : OFF")
-        Button.BackgroundColor3 = enabled
-            and Color3.fromRGB(25,150,65)
-            or Color3.fromRGB(150,40,40)
+    AutoButton.Text = AutoTP
+        and "AUTO TP TO SAVE : ON"
+        or "AUTO TP TO SAVE : OFF"
 
-        if enabled then
-            task.spawn(function()
-                while enabled do
-                    local ok,err = pcall(action)
+    AutoButton.BackgroundColor3 = AutoTP
+        and Color3.fromRGB(25,150,65)
+        or Color3.fromRGB(150,40,40)
 
-                    if not ok then
-                        warn(name,err)
-                        enabled = false
-                        Button.Text = name.." : OFF"
-                        Button.BackgroundColor3 =
-                            Color3.fromRGB(150,40,40)
-                        break
-                    end
+    if AutoTP then
+        task.spawn(function()
+            while AutoTP do
+                local char = Player.Character
+                local root = char and char:FindFirstChild("HumanoidRootPart")
 
-                    task.wait(interval or 1)
+                if root and SavedPosition then
+                    root.CFrame = SavedPosition
                 end
-            end)
-        end
-    end)
+
+                task.wait(2)
+            end
+        end)
+    end
+end)
+
+-- FARMING: START / FINISH
+makeButton(Pages.FARMING,"START")
+makeButton(Pages.FARMING,"FINISH")
+
+-- SHOP
+local Items = {
+    "Wooden Crate",
+    "Stone Crate",
+    "Iron Crate",
+    "Gold Crate",
+    "Diamond Crate",
+    "Obsidian Crate",
+    "Pickaxe Crate",
+    "Dagger Crate",
+    "Sword Crate",
+    "Axe Crate",
+    "Shield Crate",
+    "Bow Crate"
+}
+
+for _,item in ipairs(Items) do
+    makeButton(
+        Pages.SHOP,
+        item,
+        Color3.fromRGB(120,85,35)
+    )
 end
 
--- OLD FEATURES
-createToggle("BUY DAGGER",function()
-    Act:FireServer("buy","dagger")
-end)
-
-createToggle("DONE + ELEVATOR",function()
-    Act:FireServer("done")
-    task.wait(0.2)
-    Act:FireServer("elevator","ride",40)
-end)
-
-createToggle("BUY SWORD",function()
-    Act:FireServer("buy","sword")
-end)
-
-createToggle("GO",function()
-    Act:FireServer("go",0.30387835815773956)
-end)
-
--- AUTO TP TO SAVE: 2 SECONDS
-createToggle("AUTO TP TO SAVE",function()
-    if not SavedPosition then
-        return
-    end
-
-    local character = Player.Character
-    local root = character and character:FindFirstChild("HumanoidRootPart")
-
-    if root then
-        root.CFrame = SavedPosition
-    end
-end,2)
-
--- AUTO CHALLENGE: 2 SECONDS
-createToggle("AUTO CHALLENGE",function()
-    for _,obj in ipairs(workspace:GetDescendants()) do
-        if obj:IsA("ProximityPrompt")
-        and obj.ActionText == "Challenge" then
-
-            obj:InputHoldBegin()
-            task.wait(obj.HoldDuration)
-            obj:InputHoldEnd()
-            break
-        end
-    end
-end,2)
-
--- MINIMIZE / EXPAND
+-- MINIMIZE
 Minimize.MouseButton1Click:Connect(function()
     Compact = not Compact
-
-    Scroll.Visible = not Compact
-    CompactPanel.Visible = Compact
+    Content.Visible = not Compact
+    Tabs.Visible = not Compact
 
     Main.Size = Compact
-        and UDim2.fromOffset(270,155)
-        or UDim2.fromOffset(270,330)
+        and UDim2.fromOffset(280,48)
+        or UDim2.fromOffset(280,390)
 
     Minimize.Text = Compact and "+" or "-"
 end)
