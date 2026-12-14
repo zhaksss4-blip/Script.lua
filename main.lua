@@ -293,13 +293,6 @@ AutoButton.MouseButton1Click:Connect(function()
     end
 end)
 
--- START / GO
-local StartButton = makeButton(Pages.FARMING,"START")
-
-StartButton.MouseButton1Click:Connect(function()
-    Act:FireServer("go", 0)
-end)
-
 -- AUTO GO / DONE
 local AutoGoDone = false
 
