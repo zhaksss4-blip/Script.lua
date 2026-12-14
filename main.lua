@@ -300,39 +300,40 @@ StartButton.MouseButton1Click:Connect(function()
     Act:FireServer("go", 0)
 end)
 
--- FINISH / DONE
-local FinishButton = makeButton(Pages.FARMING,"FINISH")
-
-FinishButton.MouseButton1Click:Connect(function()
-    Act:FireServer("done")
-end)
-
--- GO / DONE ON OFF
-local GoDoneEnabled = false
+-- AUTO GO / DONE
+local AutoGoDone = false
 
 local GoDoneToggle = makeButton(
     Pages.FARMING,
-    "GO / DONE : OFF",
+    "AUTO GO / DONE : OFF",
     Color3.fromRGB(150,40,40)
 )
 
 GoDoneToggle.MouseButton1Click:Connect(function()
-    GoDoneEnabled = not GoDoneEnabled
+    AutoGoDone = not AutoGoDone
 
-    GoDoneToggle.Text = GoDoneEnabled
-        and "GO / DONE : ON"
-        or "GO / DONE : OFF"
+    GoDoneToggle.Text = AutoGoDone
+        and "AUTO GO / DONE : ON"
+        or "AUTO GO / DONE : OFF"
 
-    GoDoneToggle.BackgroundColor3 = GoDoneEnabled
+    GoDoneToggle.BackgroundColor3 = AutoGoDone
         and Color3.fromRGB(25,150,65)
         or Color3.fromRGB(150,40,40)
 
-    StartButton.Visible = GoDoneEnabled
-    FinishButton.Visible = GoDoneEnabled
-end)
+    if AutoGoDone then
+        task.spawn(function()
+            while AutoGoDone do
+                Act:FireServer("go", 0)
+                task.wait(2)
 
-StartButton.Visible = false
-FinishButton.Visible = false
+                if not AutoGoDone then break end
+
+                Act:FireServer("done")
+                task.wait(1)
+            end
+        end)
+    end
+end)
 
 -- SHOP
 local function createShopToggle(itemName, itemId)
