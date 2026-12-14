@@ -5,6 +5,9 @@ local Players = game:GetService("Players")
 local UIS = game:GetService("UserInputService")
 local Player = Players.LocalPlayer
 
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Act = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Act")
+
 local SavedPosition
 local Compact = false
 
@@ -304,10 +307,34 @@ FinishButton.MouseButton1Click:Connect(function()
     Act:FireServer("done")
 end)
 
--- SHOP
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local Act = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Act")
+-- GO / DONE ON OFF
+local GoDoneEnabled = false
 
+local GoDoneToggle = makeButton(
+    Pages.FARMING,
+    "GO / DONE : OFF",
+    Color3.fromRGB(150,40,40)
+)
+
+GoDoneToggle.MouseButton1Click:Connect(function()
+    GoDoneEnabled = not GoDoneEnabled
+
+    GoDoneToggle.Text = GoDoneEnabled
+        and "GO / DONE : ON"
+        or "GO / DONE : OFF"
+
+    GoDoneToggle.BackgroundColor3 = GoDoneEnabled
+        and Color3.fromRGB(25,150,65)
+        or Color3.fromRGB(150,40,40)
+
+    StartButton.Visible = GoDoneEnabled
+    FinishButton.Visible = GoDoneEnabled
+end)
+
+StartButton.Visible = false
+FinishButton.Visible = false
+
+-- SHOP
 local function createShopToggle(itemName, itemId)
     local enabled = false
 
@@ -330,32 +357,7 @@ local function createShopToggle(itemName, itemId)
         if enabled then
             task.spawn(function()
                 while enabled do
-                    if itemId == "wooden" then
-                        Act:FireServer("buy", "wooden")
-                    elseif itemId == "stone" then
-                        Act:FireServer("buy", "stone")
-                    elseif itemId == "iron" then
-                        Act:FireServer("buy", "iron")
-                    elseif itemId == "gold" then
-                        Act:FireServer("buy", "gold")
-                    elseif itemId == "diamond" then
-                        Act:FireServer("buy", "diamond")
-                    elseif itemId == "obsidian" then
-                        Act:FireServer("buy", "obsidian")
-                    elseif itemId == "pickaxe" then
-                        Act:FireServer("buy", "pickaxe")
-                    elseif itemId == "dagger" then
-                        Act:FireServer("buy", "dagger")
-                    elseif itemId == "sword" then
-                        Act:FireServer("buy", "sword")
-                    elseif itemId == "axe" then
-                        Act:FireServer("buy", "axe")
-                    elseif itemId == "shield" then
-                        Act:FireServer("buy", "shield")
-                    elseif itemId == "bow" then
-                        Act:FireServer("buy", "bow")
-                    end
-
+                    Act:FireServer("buy", itemId)
                     task.wait(3)
                 end
             end)
