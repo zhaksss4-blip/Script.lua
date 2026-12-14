@@ -294,24 +294,76 @@ makeButton(Pages.FARMING,"START")
 makeButton(Pages.FARMING,"FINISH")
 
 -- SHOP
-local Items = {
-    {"Wooden Crate","wooden"},
-    {"Stone Crate","stone"},
-    {"Iron Crate","iron"},
-    {"Gold Crate","gold"},
-    {"Diamond Crate","diamond"},
-    {"Obsidian Crate","obsidian"},
-    {"Pickaxe Crate","pickaxe"},
-    {"Dagger Crate","dagger"},
-    {"Sword Crate","sword"},
-    {"Axe Crate","axe"},
-    {"Shield Crate","shield"},
-    {"Bow Crate","bow"}
-}
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Act = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Act")
 
-for _,item in ipairs(Items) do
-    createToggle(Pages.SHOP,item[1])
+local function createShopToggle(itemName, itemId)
+    local enabled = false
+
+    local button = makeButton(
+        Pages.SHOP,
+        itemName .. " : OFF",
+        Color3.fromRGB(150,40,40)
+    )
+
+    button.MouseButton1Click:Connect(function()
+        enabled = not enabled
+
+        button.Text = itemName ..
+            (enabled and " : ON" or " : OFF")
+
+        button.BackgroundColor3 = enabled
+            and Color3.fromRGB(25,150,65)
+            or Color3.fromRGB(150,40,40)
+
+        if enabled then
+            task.spawn(function()
+                while enabled do
+                    if itemId == "wooden" then
+                        Act:FireServer("buy", "wooden")
+                    elseif itemId == "stone" then
+                        Act:FireServer("buy", "stone")
+                    elseif itemId == "iron" then
+                        Act:FireServer("buy", "iron")
+                    elseif itemId == "gold" then
+                        Act:FireServer("buy", "gold")
+                    elseif itemId == "diamond" then
+                        Act:FireServer("buy", "diamond")
+                    elseif itemId == "obsidian" then
+                        Act:FireServer("buy", "obsidian")
+                    elseif itemId == "pickaxe" then
+                        Act:FireServer("buy", "pickaxe")
+                    elseif itemId == "dagger" then
+                        Act:FireServer("buy", "dagger")
+                    elseif itemId == "sword" then
+                        Act:FireServer("buy", "sword")
+                    elseif itemId == "axe" then
+                        Act:FireServer("buy", "axe")
+                    elseif itemId == "shield" then
+                        Act:FireServer("buy", "shield")
+                    elseif itemId == "bow" then
+                        Act:FireServer("buy", "bow")
+                    end
+
+                    task.wait(3)
+                end
+            end)
+        end
+    end)
 end
+
+createShopToggle("Wooden Crate", "wooden")
+createShopToggle("Stone Crate", "stone")
+createShopToggle("Iron Crate", "iron")
+createShopToggle("Gold Crate", "gold")
+createShopToggle("Diamond Crate", "diamond")
+createShopToggle("Obsidian Crate", "obsidian")
+createShopToggle("Pickaxe Crate", "pickaxe")
+createShopToggle("Dagger Crate", "dagger")
+createShopToggle("Sword Crate", "sword")
+createShopToggle("Axe Crate", "axe")
+createShopToggle("Shield Crate", "shield")
+createShopToggle("Bow Crate", "bow")
 
 -- MINIMIZE
 Minimize.MouseButton1Click:Connect(function()
