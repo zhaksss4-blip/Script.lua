@@ -290,8 +290,19 @@ AutoButton.MouseButton1Click:Connect(function()
     end
 end)
 
-makeButton(Pages.FARMING,"START")
-makeButton(Pages.FARMING,"FINISH")
+-- START / GO
+local StartButton = makeButton(Pages.FARMING,"START")
+
+StartButton.MouseButton1Click:Connect(function()
+    Act:FireServer("go", 0)
+end)
+
+-- FINISH / DONE
+local FinishButton = makeButton(Pages.FARMING,"FINISH")
+
+FinishButton.MouseButton1Click:Connect(function()
+    Act:FireServer("done")
+end)
 
 -- SHOP
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
