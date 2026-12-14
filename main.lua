@@ -317,12 +317,12 @@ GoDoneToggle.MouseButton1Click:Connect(function()
         task.spawn(function()
             while AutoGoDone do
                 Act:FireServer("go", 0)
-                task.wait(2)
+                task.wait()
 
                 if not AutoGoDone then break end
 
                 Act:FireServer("done")
-                task.wait(1)
+                task.wait()
             end
         end)
     end
